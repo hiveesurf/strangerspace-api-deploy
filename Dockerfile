@@ -20,7 +20,7 @@ RUN --mount=type=secret,id=maxmind_license_key,required=false \
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates gzip \
+    && apt-get install -y --no-install-recommends curl ca-certificates gzip redis-server \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /src/target/strangerspace-backend.jar app.jar
 COPY --from=geoip /geoip /opt/geoip
