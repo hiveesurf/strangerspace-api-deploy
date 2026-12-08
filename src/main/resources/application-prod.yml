@@ -1,0 +1,32 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+server:
+  servlet:
+    session:
+      cookie:
+        # The __Host- prefix makes browsers reject the cookie unless it is Secure, host-only and Path=/.
+        name: __Host-SS_ADMIN
+        secure: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  cookie-secure: true
+  admin:
+    require-mfa: true
+  features:
+    ads-enabled: ${FEATURE_ADS_ENABLED:true}
+  ads:
+    geoip-dev-location: ""

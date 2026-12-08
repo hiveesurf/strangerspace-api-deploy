@@ -1,0 +1,167 @@
+spring:
+  application:
+    name: strangerspace
+  threads:
+    virtual:
+      enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 3
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:strangerspace}}
+    username: ${DATABASE_USERNAME:strangerspace}
+    password: ${DATABASE_PASSWORD:strangerspace}
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL_SIZE:10}
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:false}
+      timeout: 2s
+      repositories:
+        enabled: false
+  session:
+    data:
+      redis:
+        namespace: strangerspace:session
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1200KB
+
+server:
+  port: ${SERVER_PORT:8080}
+  # Native: Tomcat honours X-Forwarded-For only from private and loopback proxy addresses, so clients
+  # cannot spoof their IP. Override the trusted range with SERVER_TOMCAT_REMOTEIP_INTERNALPROXIES.
+  forward-headers-strategy: native
+  tomcat:
+    max-http-form-post-size: 512KB
+    max-swallow-size: 1MB
+  servlet:
+    session:
+      timeout: ${ADMIN_SESSION_IDLE_TIMEOUT:30m}
+      cookie:
+        name: SS_ADMIN
+        http-only: true
+        same-site: strict
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+      group:
+        readiness:
+          include: readinessState,db,redis
+  metrics:
+    tags:
+      application: strangerspace
+
+springdoc:
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:true}
+  swagger-ui:
+    enabled: ${OPENAPI_ENABLED:true}
+
+logging:
+  level:
+    root: INFO
+    com.strangerspace: INFO
+
+app:
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000}
+  cookie-secure: ${COOKIE_SECURE:false}
+  subject-pepper: ${GUEST_SUBJECT_PEPPER:}
+  region: ${MATCH_REGION:global}
+  guest:
+    ttl: ${GUEST_SESSION_TTL:4h}
+    max-lifetime: ${GUEST_SESSION_MAX_LIFETIME:12h}
+    cookie-name: ss_guest
+  auth:
+    google-client-id: ${GOOGLE_CLIENT_ID:}
+    cookie-name: ss_user
+    session-ttl: ${USER_SESSION_TTL:30d}
+    test-login-enabled: ${AUTH_TEST_LOGIN_ENABLED:false}
+  matchmaking:
+    queue-ttl: ${MATCH_QUEUE_TTL:3m}
+    relax-after: ${MATCH_RELAX_AFTER:20s}
+    claim-ttl: 30s
+    heartbeat: 45s
+    search-timeout: ${MATCH_SEARCH_TIMEOUT:90s}
+  room:
+    ttl: ${ROOM_TTL:2h}
+    # Used when sweeping members who lost presence without an explicit leave.
+    disconnect-grace: ${ROOM_DISCONNECT_GRACE:25s}
+  # LiveKit Cloud provides TURN for ICE; no app-level TURN unless Cloud shows ICE failures.
+  media:
+    url: ${LIVEKIT_URL:}
+    api-key: ${LIVEKIT_API_KEY:}
+    api-secret: ${LIVEKIT_API_SECRET:}
+    token-ttl: ${MEDIA_TOKEN_TTL:2m}
+  streaming:
+    broadcast-enabled: ${BROADCAST_ENABLED:true}
+    age-assurance-mode: ${AGE_ASSURANCE_MODE:ACKNOWLEDGEMENT_ONLY}
+    max-viewers: ${MAX_STREAM_VIEWERS:1000}
+    reconnect-grace: ${STREAM_RECONNECT_GRACE:45s}
+    comment-max-length: 280
+    slow-mode-seconds: 2
+    max-active-per-guest: 1
+  moderation:
+    block-ttl: ${BLOCK_TTL:30d}
+    report-rate-per-hour: 8
+    auto-hold-on-severe: true
+    auto-hold-duration: 1h
+  rate-limit:
+    match-per-minute: 8
+    chat-per-10s: 6
+    comment-per-10s: 4
+    stream-create-per-hour: 6
+    network-match-per-minute: 30
+    network-guest-create-per-10m: ${GUEST_CREATE_PER_IP_PER_10M:10}
+    stomp-send-per-10s: 20
+    max-sockets-per-guest: 3
+  bot:
+    turnstile-site-key: ${TURNSTILE_SITE_KEY:}
+    turnstile-secret: ${TURNSTILE_SECRET_KEY:}
+  # Shared with the frontend proxy so it can forward each visitor's address (see EdgeClientIpFilter).
+  edge-secret: ${EDGE_SECRET:}
+  admin:
+    require-mfa: ${ADMIN_REQUIRE_MFA:false}
+    login-max-failures-per-network: ${ADMIN_LOGIN_MAX_FAILURES_PER_NETWORK:20}
+    login-max-failures-per-user-and-network: ${ADMIN_LOGIN_MAX_FAILURES_PER_USER_AND_NETWORK:5}
+    login-max-failures-per-user: ${ADMIN_LOGIN_MAX_FAILURES_PER_USER:50}
+    login-failure-window: ${ADMIN_LOGIN_FAILURE_WINDOW:15m}
+  features:
+    ads-enabled: ${FEATURE_ADS_ENABLED:true}
+    bot-protection-enabled: ${BOT_PROTECTION_ENABLED:false}
+    age-gate-enabled: ${AGE_GATE_ENABLED:true}
+  ads:
+    storage-dir: ${ADS_STORAGE_DIR:${java.io.tmpdir}/strangerspace-ads}
+    geoip-db-path: ${GEOIP_DB_PATH:}
+    # Local testing only, for example IN/MH/Mumbai. Leave empty in production.
+    geoip-dev-location: ${GEOIP_DEV_LOCATION:}
+    max-upload-bytes: 2097152
+  retention:
+    resolved-reports-days: ${RETENTION_RESOLVED_REPORTS_DAYS:180}
+    audit-days: ${RETENTION_AUDIT_DAYS:365}
+    closed-actions-days: ${RETENTION_CLOSED_ACTIONS_DAYS:730}
